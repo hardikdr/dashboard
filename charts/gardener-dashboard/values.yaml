@@ -1,0 +1,583 @@
+# Default values for gardener-dashboard.
+# This is a YAML-formatted file.
+# Declare variables to be passed into your templates.
+global:
+  # Gardener dashboard configuration values
+  dashboard:
+    enabled: true
+    replicaCount: 1
+    # If connections from a particular client should not be passed to the same Pod each time, set the session affinity to "None".
+    sessionAffinity: ClientIP
+
+    image:
+      repository: europe-docker.pkg.dev/gardener-project/releases/gardener/dashboard
+      tag: latest
+      pullPolicy: IfNotPresent
+    # additional labels to add to the dashboard deployment
+    deploymentLabels: {}
+    # additional annotations to add to the dashboard deployment
+    deploymentAnnotations: {}
+    # additional labels to add to all dashboard pods (e.g. security policies)
+    podLabels: {}
+    # additional annotations to add to all dashboard pods
+    podAnnotations: {}
+
+    serviceAccountName: gardener-dashboard
+
+    serviceAccountTokenVolumeProjection:
+      enabled: true
+      expirationSeconds: 43200 # 12 hours
+      audience: ''
+
+    kubeClient:
+      # Optional HTTP/2 read-idle timeout in milliseconds.
+      # Defaults to 30000 when unset. Set to 0 to disable PING health checks.
+      readIdleTimeout: ~
+      # Optional HTTP/2 PING response timeout in milliseconds.
+      # Defaults to 15000 when unset.
+      pingTimeout: ~
+      # Optional total request timeout in milliseconds for Kubernetes API requests.
+      # Defaults to 300000 (5 minutes) when unset. Set to 0 to disable.
+      requestTimeout: ~
+
+      reflector:
+        # Per-resource reflector synchronization strategies. Entries are opt-in.
+        # KUBE_CLIENT_REFLECTOR_RESOURCES can override these resources with a JSON array when injected externally;
+        # this chart does not emit the environment variable.
+        # Example (replace `resources: []` below):
+        # resources:
+        # - apiGroup: core.gardener.cloud # omit for the core API group
+        #   resource: shoots
+        #   strategy: mostRecentPaginated
+        #   pageSize: 500
+        resources: []
+
+  # If configured, the dashboard deployment uses a projected volume which presents the kubeconfig to the garden cluster.
+  # projectedKubeconfig:
+  #   # Path the projected volume is mounted to. This is typically also the base path in the generic kubeconfig to refer to the token file.
+  #   baseMountPath: /var/run/secrets/gardener.cloud
+  #   # Secret which contains a generic kubeconfig and a reference to a token file.
+  #   genericKubeconfigSecretName: generic-token-kubeconfig
+  #   # Secret which contains the access token, required by the generic kubeconfig.
+  #   tokenSecretName: access-dashboard
+
+    # # vertical Pod autoscaling disabled by default
+    # vpa:
+    #   updateMode: Off
+    #   controlledValues: RequestsOnly
+    #   minAllowedCpu: 50m
+    #   minAllowedMemory: 100Mi
+    #   maxAllowedCpu: 500m
+    #   maxAllowedMemory: 500Mi
+
+    logLevel: debug
+    # # the external url of the apiServer
+    # apiServerUrl: https://api.example.org
+    # # the certificateAuthorityData of the kube apiserver
+    # apiServerCaData: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCkxpNHUKLS0tLS1FTkQgQ0VSVElGSUNBVEUtLS0tLQ==
+    # # or the certificateAuthority of the kube apiserver
+    # apiServerCa: |
+    #   -----BEGIN CERTIFICATE-----
+    #   Li4u
+    #   -----END CERTIFICATE-----
+    # # or skip tls verify (insecure)
+    # apiServerSkipTlsVerify: true
+    # # Optional list of the intended audiences of the service account token (garden cluster)
+    # tokenRequestAudiences:
+    # - foo
+    # # the identifier of the gardener landscape (defaults to the name stored in kube-system/cluster-identity configmap)
+    # clusterIdentity: my-landscape-dev
+
+    # Maximum Request Body Size
+    # This configuration parameter specifies the maximum size of the request body.
+    # It is used to limit the size of data that the server will accept in a single request.
+    # (see https://expressjs.com/en/resources/middleware/body-parser.html#bodyparserjsonoptions)
+    maxRequestBodySize: 100kb
+
+    containerPort: 8080
+    metricsContainerPort: 9050
+    servicePort: 8080
+    resources:
+      requests:
+        cpu: 100m
+        memory: 350Mi
+    # If dashboard is running in an environment with less than 1.5GB of available memory
+    # you should cap the maximum available "old space". In a Docker-512MB-Container,
+    # the value should not be greater than 90% of the available memory.
+    # Example: nodeOptions: [--optimize-for-size, --max-old-space-size=920, --gc-interval=100]
+    nodeOptions: [--max-old-space-size=920]
+
+    # list of allowed origins for the socket.io events endpoint
+    # use ["*"] to allow all origins - this is not recommended for production environments
+    websocketAllowedOrigins:
+    - "*"
+
+    ingress:
+      ingressClassName: nginx
+      annotations:
+        nginx.ingress.kubernetes.io/ssl-redirect: "true"
+        nginx.ingress.kubernetes.io/use-port-in-redirects: "true"
+      # # configuration of hosts used for rules and tls
+      # hosts:
+      # - dashboard.ingress.example.org
+      # - dashboard.example.org
+      tls:
+        secretName: gardener-dashboard-tls
+        # crt: |
+        #   -----BEGIN CERTIFICATE-----
+        #   Li4u
+        #   -----END CERTIFICATE-----
+        #   -----BEGIN CERTIFICATE-----
+        #   Li4u
+        #   -----END CERTIFICATE-----
+        # key: |
+        #   -----BEGIN RSA PRIVATE KEY-----
+        #   Li4u
+        #   -----END RSA PRIVATE KEY-----
+
+    # sessionSecret is the current secret used for signing tokens and encrypting session data.
+    # It is also used for verifying tokens and decrypting session data.
+    # This value should be set to a secure random string.
+    sessionSecret: ~
+    # sessionSecretPrevious is the previous secret used only for verifying tokens and decrypting session data.
+    # It allows for a seamless rotation of the session secret by supporting both the current and previous secrets.
+    # Set this value to the previous sessionSecret during secret rotation, and leave it empty otherwise.
+    sessionSecretPrevious: ~
+
+    # oidc:
+    #   # well-known URL for OpenID Provider Issuer Discovery
+    #   issuerUrl: ~
+    #   # clientId is the public identifier of the gardener-dashboard aplication
+    #   clientId: dashboard
+    #   # clientSecret is the private secret of the gardener-dashboard aplication
+    #   clientSecret: ~
+    #   # redirectUris is the list of allowed redirect URIs (the default list is generated based on the ingress hosts)
+    #   redirectUris: ~
+    #   # PKCE is enabled by default; set to false only for compatibility with legacy providers
+    #   usePKCE: true
+    #   # sessionLifetime is the maximum lifetime of a login session without reauthentication in seconds (defaults to 86400)
+    #   sessionLifetime: 86400
+    #   # certificate authority of the OpenID provider
+    #   ca: |
+    #     -----BEGIN CERTIFICATE-----
+    #     Li4u
+    #     -----END CERTIFICATE-----
+    #   # configuration for kubeconfig download required by kubelogin
+    #   public:
+    #     # clientId is the identifier of the public oidc client use by kubelogin
+    #     clientId: kube-kubectl
+    #     # clientSecret is the public client secret use by kubelogin and all users
+    #     clientSecret: ~
+    #     # PKCE is enabled by default and always used if no clientSecret is given; otherwise set false only for compatibility with legacy providers
+    #     usePKCE: true
+
+    frontendConfig:
+      landingPageUrl: https://github.com/gardener
+      # # Avatar source configuration for members, accounts, and general dashboard avatars
+      # # Note: The ticket feature has its own separate avatarSource configuration (see frontendConfig.ticket.avatarSource)
+      # # Possible values: gravatar, none
+      # # Default: gravatar
+      # avatarSource: gravatar
+      # # asset configuration (see https://github.com/gardener/dashboard/blob/master/docs/customization.md#logos-and-icons for the format and generation of the default values).
+      # assets:
+      #   favicon-16x16.png: |
+      #   favicon-32x32.png: |
+      #   favicon-96x96.png: |
+      #   favicon.ico: |
+      #   logo.svg: |
+      helpMenuItems:
+      - title: Getting Started
+        icon: mdi-file-document-outline
+        url: https://github.com/gardener/gardener/tree/master/docs
+      - title: Issues
+        icon: mdi-bug
+        url: https://github.com/gardener/gardener/issues
+      # # supported grantTypes of the garden cluster oidc issuer. See https://github.com/int128/kubelogin/blob/master/docs/usage.md for possible values.
+      # grantTypes:
+      # - auto
+      # - authcode
+      # - device-code
+      # ticket:
+      #   # Avatar source configuration specifically for ticket comments/authors
+      #   # This setting is independent from the global avatarSource configuration above
+      #   # For enterprise GitHub instances it is recommended to use gravatar or none
+      #   # Possible values: github, gravatar, none
+      #   # Default: github
+      #   avatarSource: github
+      #   gitHubRepoUrl: https://foo-github.com/dummyorg/dummyrepo
+      #   hideClustersWithLabels: # hides clusters with labels on the 'ALL PROJECTS' page if the respective table option is enabled
+      #   - ignore
+
+      #   # Available template variables:
+      #   # - `${shootName}`: name of the shoot
+      #   # - `${shootNamespace}`: namespace of the shoot
+      #   # - `${shootCreatedAt}`: creation timestamp of the shoot, format 'YYYY-MM-DD'
+      #   # - `${shootUrl}`: dashboard url of the shoot
+      #   # - `${providerType}`: shoot provider type
+      #   # - `${region}`: region of the shoot
+      #   # - `${machineImageNames}`: comma separated list of (unique) machine image names from the shoot workers
+      #   # - `${projectName}`: name of the project
+      #   # - `${utcDateTimeNow}`: current date-time in utc format
+      #   # - `${seedName}`: shoot's seed name
+      #   # - `${accessRestrictions}`: list with shoot's selected access restrictions
+      #   #     accessRestrictions[].title: access restriction title
+      #   #     accessRestrictions[].description: access restriction description
+      #   #     accessRestrictions[].key: unique identifier
+      #   #     accessRestrictions[].options: list with selected options for the access restriction
+      #   #       accessRestrictions[].options[].title: option title
+      #   #       accessRestrictions[].options[].description: option description
+      #   #       accessRestrictions[].options[].key: unique identifier
+      #   newIssue:
+      #     title: "[${shootProjectName}/${shootName}] <problem>"
+      #     labels: # these are the labels that are automatically preselected when creating a new ticket
+      #     - default-label
+      #     # GitHub issue forms
+      #     fileName: shoot_issue.yaml
+      #     affectedCluster: "${shootUrl}" # example template form element id
+      #     # Regular GitHub issue
+      #     body: | # do not set `body`, if you use GitHub issue forms
+      #       ## Which cluster is affected?
+
+      #       `Cluster Details Dashboard Link`: [${projectName}/${shootName}](${shootUrl})
+      #       `Operating System`: ${machineImageNames}
+      #       `Platform`: ${providerType}
+      #       <% if(accessRestrictions.length) { %>
+      #       ## Attention: This cluster has access restrictions
+      #       <% accessRestrictions.forEach(accessRestriction => { %>- ${accessRestriction.title}<% accessRestriction.options.forEach(option => { %>
+      #         - ${option.title}<% }) }) %>
+      #       <% } %>
+      #       ## What happened?
+
+      #       ## What you expected to happen?
+
+      #       ## When did it happen or started to happen?
+      #       `Timestamp`: ${utcDateTimeNow}
+
+      #       ## How would we reproduce it?
+
+      #       ## Anything else we need to know?
+
+      # Deprecated compatibility values. Prefer shootDefaults.hibernationSchedule and
+      # shootDefaults.nodesCIDR. These values are rendered unchanged and normalized by the frontend.
+      # defaultHibernationSchedule:
+      #   evaluation:
+      #   - start: 00 17 * * 1,2,3,4,5
+      #   development:
+      #   - start: 00 17 * * 1,2,3,4,5
+      #     end: 00 08 * * 1,2,3,4,5
+      #   production: ~
+      # defaultNodesCIDR: '10.250.0.0/16'
+
+      shootDefaults:
+        hibernationSchedule:
+          evaluation:
+          - start: 00 17 * * 1,2,3,4,5
+          development:
+          - start: 00 17 * * 1,2,3,4,5
+            end: 00 08 * * 1,2,3,4,5
+        nodesCIDR: '10.250.0.0/16'
+        # # Configure help text for control plane high availability, control plane pricing, etc.
+        # controlPlaneHighAvailabilityHelp:
+        #   text: Help text
+        # Do not remove the built-in purposes evaluation, development, or production.
+        # Dashboard defaulting and help text rely on them. The first entry is the default purpose.
+        # purposes:
+        #   - 'evaluation'
+        #   - 'development'
+        #   - 'testing'
+        #   - 'production'
+        # workerlessCluster: false
+        # networkingType: cilium
+        # The concrete value must match a floating-pool wildcard advertised by the CloudProfile.
+        # floatingPool: FloatingIP-external
+        # loadBalancerProvider: amphora
+        # controlPlaneHighAvailability: false
+        # containerRuntime: containerd
+        # autoscalerMin: 1
+        # autoscalerMax: 2
+        # maxSurge: 1
+        # zonesSelectAll: false
+        # maintenanceHours:
+        #   - '22'
+        #   - '23'
+        #   - '00'
+        #   - '01'
+        #   - '02'
+        #   - '03'
+        #   - '04'
+        #   - '05'
+        # maintenanceWindowSizeMinutes: 60
+        # autoUpdateOS: true
+        # autoUpdateKubernetes: true
+      seedCandidateDeterminationStrategy: SameRegion
+      features:
+        terminalEnabled: false
+        projectTerminalShortcutsEnabled: false
+        # The oidcObservabilityUrlsEnabled feature flag controls whether OIDC observability URLs are displayed in the dashboard.
+        # This requires the gardener/oidc-apps-controller extension to be deployed and assumes the hostPrefix (https://github.com/gardener/oidc-apps-controller/blob/653add2e304c382c1b8ba4e4b775477e288826a3/example/config.yaml#L64) is empty.
+        # When enabled, it shows the OIDC URLs; when disabled, it displays the current observability URLs for basic auth login along with the credentials.
+        # When enabled, the Seed Plutono link points to `plutono-garden.<seed-ingress-domain>`, which requires an oidc-apps-controller target for the `plutono` deployment in the `garden` namespace of the seed.
+        # When disabled, it points to the Plutono exposed by gardenlet at `g-seed.<seed-ingress-domain>`.
+        # The Seed VictoriaLogs link is only shown when enabled, as gardenlet does not expose the seed VictoriaLogs. It points to `vlsingle-victoria-logs-garden.<seed-ingress-domain>`, which requires an oidc-apps-controller target for the `vlsingle-victoria-logs` deployment in the `garden` namespace of the seed.
+        oidcObservabilityUrlsEnabled: false
+
+      shootAdminKubeconfig:
+        enabled: false
+        maxExpirationSeconds: 86400
+
+      # Experimental Features
+      # Note: The following features are experimental and may be subject to change.
+      experimental:
+        # This configuration sets the base multiplier for calculating the throttle wait delay
+        # in synchronization processes. The 'throttleDelayPerCluster' value
+        # defines the amount of time in milliseconds that should be added per cluster to
+        # the throttle delay. This helps in dynamically adjusting the delay based on the
+        # number of active clusters, thereby optimizing network traffic and resource usage.
+        throttleDelayPerCluster: 10
+      # alert:
+      #   type: error
+      #   message: This is an **alert** banner
+      #   # identifer: alert-identifier # Optional. If not set, a hash of the alert.message will be used as identifier. The identifier is used to store the user's decision to not show the alert message with this identifier again.
+
+      # terminal:
+      #   shortcuts:
+      #   - title: "Watch Control Plane Pods"
+      #     description: Using kubectl to watch the pods of the control plane for this cluster
+      #     target: cp # possible values: "cp" (Control Plane), "shoot", "garden"
+      #     container:
+      #       image: europe-docker.pkg.dev/gardener-project/releases/gardener/ops-toolbelt:latest
+      #       # command: ~
+      #       args:
+      #       - watch
+      #       - kubectl
+      #       - get
+      #       - pods
+      #       - "-o"
+      #       - wide
+      #   heartbeatIntervalSeconds: 60
+
+      # # costObjects are used for billing purposes and the cost object and type is assigned to the gardener project
+      # costObjects:
+      # - type: CO
+      #   title: Cost Object
+      #   description: Costs for the control planes of the clusters in this project will be charged to this cost object.
+      #   regex: ^([0-9]{10})$
+      #   errorMessage: Invalid cost object
+
+      # sla:
+      #   title: SLAs
+      #   description: https://foo.example.com/gardener-sla
+
+      # # accessRestriction is used to define the access restricion text, keys and value mappings
+      # accessRestriction:
+      #   noItemsText: No access restriction options available for region ${region} and cloud profile ${cloudProfileName} (${cloudProfileKind})
+      #   items:
+      #   - key: eu-access
+      #     display:
+      #       # title: foo # optional title, if not defined key will be used
+      #       # description: bar # optional description displayed in a tooltip
+      #     input:
+      #       title: EU Access
+      #       description: |
+      #         This service is offered to you with our regular SLAs and 24x7 support for the control plane of the cluster. 24x7 support for cluster add-ons and nodes is only available if you meet the following conditions:
+      #     options:
+      #     - key: support.gardener.cloud/eu-access-for-cluster-addons
+      #       display:
+      #         visibleIf: false
+      #         # title: bar # optional title, if not defined key will be used
+      #         # description: baz # optional description displayed in a tooltip
+      #       input:
+      #         title: No personal data is used as name or in the content of Gardener or Kubernetes resources (e.g. Gardener project name or Kubernetes namespace, configMap or secret in Gardener or Kubernetes)
+      #         description: |
+      #           If you can't comply, only third-level/dev support at usual 8x5 working hours in EEA will be available to you for all cluster add-ons such as DNS and certificates, Calico overlay network and network policies, kube-proxy and services, and everything else that would require direct inspection of your cluster through its API server
+      #         inverted: true
+      #     - key: support.gardener.cloud/eu-access-for-cluster-nodes
+      #       display:
+      #         visibleIf: false
+      #       input:
+      #         title: No personal data is stored in any Kubernetes volume except for container file system, emptyDirs, and persistentVolumes (in particular, not on hostPath volumes)
+      #         description: |
+      #           If you can't comply, only third-level/dev support at usual 8x5 working hours in EEA will be available to you for all node-related components such as Docker and Kubelet, the operating system, and everything else that would require direct inspection of your nodes through a privileged pod or SSH
+      #         inverted: true
+
+      # # branding - customize the dashboard branding. See https://github.com/gardener/dashboard/blob/master/docs/operations/customization.md#branding for possible values and a complete example.
+      # branding:
+      #   productName: Nucleus
+      #   productDescription: Supercool Cluster Service
+      #   infraVendors:
+      #   - name: aws
+      #     displayName: Customized AWS
+      #     icon: aws-custom.svg
+      #     weight: 400
+
+      # # themes - overwrite theme colors with custom colors, use html color codes or material design colors defined by vuetify in the javascript color pack: https://vuetifyjs.com/en/styles/colors/#javascript-color-pack
+      # themes:
+      #   light: # overwrite light theme colors
+      #     primary: '#0b8062'
+      #     anchor: '#0b8062'
+      #     main-background: 'grey.darken3'
+      #     main-navigation-title: 'shades.white'
+      #     toolbar-background: '#0b8062'
+      #     toolbar-title: 'shades.white'
+      #     action-button: 'grey.darken4'
+      #   dark: # overwrite dark theme colors
+      #     primary: '#0b8062'
+      #     anchor: '#0b8062'
+      #     main-background: 'grey.darken3'
+      #     main-navigation-title: 'shades.white'
+      #     toolbar-background: '#0b8062'
+      #     toolbar-title: 'shades.white'
+      #     action-button: 'grey.lighten4'
+      #     error: 'red.darken4'
+      #     warning: 'orange.darken4'
+
+      # serviceAccountDefaultTokenExpiration - is the default requested duration of validity of the token request for garden cluster service accounts.
+      # If no value is provided, the default value corresponds to 90 days
+      # The token issuer may return a token with a different validity duration
+      serviceAccountDefaultTokenExpiration: 7776000 # seconds
+
+      # # externalTools are links displayed in a dedicated card External Tools on the cluster details page.
+      # # The url can be an url-template (https://tools.ietf.org/html/rfc6570). The list of available variables of the shoot when the url is expanded is:
+      # # - namespace
+      # # - name
+      # # - domain
+      # # - project
+      # externalTools:
+      # - title: Example Tool
+      #   icon: link
+      #   url: https://example.org/foo/bar{?namespace,name}
+      # - title: Shoot Deployed Tool
+      #   icon: link
+      #   url: https://myapp.{domain}
+
+      # # resourceQuotaHelp - configure help text how to configure project resource quota
+      # resourceQuotaHelp:
+      #   text: Help text
+
+      # # knownConditions - overwrite or add shoot condition descriptions
+      # knownConditions:
+      #   ExampleConditionReady:
+      #     name: Example
+      #     shortName: E
+      #     description: Example Description
+      #     showAdmin: false
+      #     sortOrder: 99
+
+    # # github configuration of the ticket feature
+    # gitHub:
+    #   apiUrl: https://api.foo-github.com
+    #   org: dummyorg
+    #   repository: dummyrepo
+    #   webhookSecret: foobar # optional if pollIntervalSeconds is defined
+    #   authentication:
+    #     # authenticate as github app installation. The github app requires the permission to read issues and has to be installed in the respective repository
+    #     appId: 1
+    #     clientId: lv1.1234567890abcdef
+    #     clientSecret: 1234567890abcdef1234567890abcdef12345678
+    #     installationId: 123
+    #     privateKey: |
+    #       -----BEGIN RSA PRIVATE KEY-----
+    #       ...
+    #       -----END RSA PRIVATE KEY-----
+    #     # alternatively: token authentication
+    #     token: dummytoken
+    #   pollIntervalSeconds: 900 # In which interval GitHub issues will be synced. Timer is resetted by receiving a webhook. Disabled if 0 or not defined.
+    #   syncThrottleSeconds: 20 # Defines the time window in which only one sync is allowed to avoid issues with rate limiting. Default 20. Disabled if 0.
+    #   syncConcurrency: 10 # Defines the maximum number of parallel requests towards GitHub per instance and sync. Default 10.
+
+
+    livenessProbe:
+      enabled: true
+      initialDelaySeconds: 15
+      periodSeconds: 20
+      timeoutSeconds: 5
+      failureThreshold: 6
+      successThreshold: 1
+
+    readinessProbe:
+      enabled: true
+      initialDelaySeconds: 5
+      periodSeconds: 10
+      timeoutSeconds: 5
+      failureThreshold: 6
+      successThreshold: 1
+
+    # # PodDisruptionBudget - specify minAvailable OR maxUnavailable
+    # podDisruptionBudget:
+    #   minAvailable: 1
+    #   # maxUnavailable: 1
+
+    # # Pod affinity/anti-affinity rules
+    # affinity:
+    #   podAntiAffinity:
+    #     preferredDuringSchedulingIgnoredDuringExecution:
+    #     - weight: 100
+    #       podAffinityTerm:
+    #         labelSelector:
+    #           matchLabels:
+    #             app.kubernetes.io/name: gardener-dashboard
+    #             app.kubernetes.io/component: dashboard
+    #         topologyKey: kubernetes.io/hostname
+
+    # # Pod-level security context
+    # podSecurityContext:
+    #   runAsNonRoot: true
+    #   runAsUser: 65532
+    #   runAsGroup: 65532
+    #   fsGroup: 65532
+    #   seccompProfile:
+    #     type: RuntimeDefault
+
+    # # Container-level security context
+    # securityContext:
+    #   allowPrivilegeEscalation: false
+    #   capabilities:
+    #     drop:
+    #     - ALL
+
+  # Virtual garden related configuration
+  virtualGarden:
+    # enabled should be set to true if the application and runtime charts should be deployed on two separate clusters, usually in a so-called "virtual garden" setup
+    enabled: false
+    # fully qualified name of the dashboard user as they would be returned by the tokenreview (.status.user.username) on the virtual garden
+    dashboardUserName: ~
+
+  # # Terminal related configuration
+  # terminal:
+  #   container:
+  #     image: europe-docker.pkg.dev/gardener-project/releases/gardener/ops-toolbelt:latest
+  #   containerOperator:
+  #     image: ~ # if not defined, value of terminal.container.image will be used
+  #   containerImageDescriptions:
+  #   - image: /europe-docker.pkg.dev/gardener-project/releases/gardener/ops-toolbelt:.*/ # regexp must start and end with '/', otherwise it's an exact match
+  #     description: Run `ghelp` to get information about installed tools and packages
+  #   # serviceAccountTokenExpiration - is the default requested duration of validity of the token request for the "attach" service account (residing in the terminal host cluster)
+  #   # If no value is provided, the default value corresponds to 12 hours
+  #   # The token issuer may return a token with a different validity duration
+  #   serviceAccountTokenExpiration: 43200 # seconds
+  #   # allowedHostSourceList is a list of hostnames (without scheme) to which the browser is allowed to connect. Note that the use of wildcards is subject to the rules defined by the content security policy.
+  #   allowedHostSourceList:
+  #   - "*.seed.example.com"
+  #   gardenTerminalHost: # cluster that hosts the terminal pods for the (virtual) garden cluster
+  #     seedRef: seed1 # must be a managed seed
+  #     # shootRef:
+  #     #   name: shoot1
+  #     #   namespace: garden
+  #   garden: # (virtual) garden
+  #     operatorCredentials: # this is the credential used for operators for the (virtual) garden cluster, to create terminal session specific service accounts
+  #       serviceAccountRef:
+  #         name: dashboard-terminal-admin
+  #         namespace: garden
+  #     # role bindings that the access service account within the terminal pod should receive
+  #     roleBindings:
+  #     - roleRef:
+  #         apiGroup: 'rbac.authorization.k8s.io'
+  #         kind: 'ClusterRole'
+  #         name: 'gardener.cloud:system:administrators'
+  #       bindingKind: 'ClusterRoleBinding'
+
+  # # Unreachable seeds configuration
+  # # disables some UI features for seeds that are unreachable by the dashboard
+  # unreachableSeeds:
+  #   matchLabels:
+  #     seed.gardener.cloud/network: private

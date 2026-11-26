@@ -1,0 +1,52 @@
+{
+  "npm.packageManager": "yarn",
+  "npm.runSilent": true,
+  "editor.tabSize": 2,
+  "editor.formatOnSave": false,
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit"
+  },
+  "eslint.useFlatConfig": true,
+  "eslint.validate": [
+    "vue",
+    "javascript",
+    "javascriptreact"
+  ],
+  "eslint.codeActionsOnSave.mode": "problems",
+  "eslint.debug": true,
+  "eslint.workingDirectories": [
+    {
+      "directory": "./frontend/"
+    },
+    {
+      "directory": "./backend/"
+    },
+    {
+      "directory": "./charts/"
+    },
+    {
+      "pattern": "./packages/*/"
+    }
+  ],
+  "search.exclude": {
+    "**/.pnp.*": true,
+    "**/.yarn/*.*": true,
+    "**/.yarn/cache/**": true,
+    "**/.yarn/releases/**": true,
+    "**/.yarn/sdks/**": true,
+    "**/.yarn/unplugged/**": true,
+    "**/.yarn/versions/**": true,
+    "**/dist": true,
+    "**/.yarn": true
+  },
+  "eslint.nodePath": ".yarn/sdks",
+  "files.exclude": {
+    "logo": true,
+    "LICENSES": true,
+    "**/node_modules": true,
+    "**/coverage": true,
+    "**/dist": true
+  },
+  "vitest.configSearchPatternExclude": "{**/node_modules/**, **/vendor/**, **/.*/**, *.d.ts, **/packages/test-utils/**}",
+  "vitest.nodeExecutable": "./scripts/vitest-node.sh"
+}

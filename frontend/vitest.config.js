@@ -1,0 +1,44 @@
+//
+// SPDX-FileCopyrightText: Contributors to the Gardener project
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+import {
+  defineConfig,
+  mergeConfig,
+} from 'vitest/config'
+
+import viteConfig from './vite.config.js'
+
+export default mergeConfig(
+  viteConfig({ command: 'serve', mode: 'test' }),
+  defineConfig({
+    test: {
+      include: ['__tests__/**/*.spec.js'],
+      globals: true,
+      environment: 'jsdom',
+      clearMocks: true,
+      setupFiles: [
+        'vitest.setup.js',
+      ],
+      server: {
+        deps: {
+          inline: [
+            'vuetify',
+          ],
+        },
+      },
+      coverage: {
+        provider: 'v8',
+        exclude: ['**/__fixtures__/**'],
+        thresholds: {
+          statements: 52,
+          branches: 43,
+          functions: 42,
+          lines: 52,
+        },
+      },
+    },
+  }),
+)

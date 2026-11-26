@@ -1,0 +1,45 @@
+{
+  "name": "@gardener-dashboard/charts",
+  "version": "1.0.0",
+  "description": "Gardener Dashboard Charts",
+  "type": "module",
+  "license": "Apache-2.0",
+  "contributors": [
+    "Koser, Holger <holger.koser@sap.com>",
+    "Sutter, Peter <peter.sutter@sap.com>",
+    "Gross, Lukas <lukas.gross@sap.com>"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gardener/dashboard.git",
+    "directory": "charts"
+  },
+  "bugs": {
+    "url": "https://github.com/gardener/dashboard/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "test": "vitest run",
+    "test-coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@gardener-dashboard/test-utils": "workspace:^",
+    "@vitest/coverage-v8": "^5.0.0",
+    "@vitest/eslint-plugin": "^1.6.15",
+    "eslint": "^10.0.0",
+    "eslint-plugin-import-x": "^4.17.1",
+    "eslint-plugin-lodash": "^8.0.0",
+    "js-yaml": "^5.0.0",
+    "lodash-es": "^4.17.21",
+    "neostandard": "0.14.0-next.1",
+    "vite": "^7.0.0",
+    "vitest": "^5.0.0"
+  },
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": "24.22.1"
+  }
+}

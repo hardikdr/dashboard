@@ -1,0 +1,55 @@
+{
+  "name": "@gardener-dashboard/monitor",
+  "version": "1.0.0",
+  "description": "Prometheus Monitoring",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gardener/dashboard.git",
+    "directory": "packages/monitor"
+  },
+  "bugs": {
+    "url": "https://github.com/gardener/dashboard/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "lint-sarif": "yarn lint --format=@microsoft/eslint-formatter-sarif",
+    "test": "vitest run",
+    "test-coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "express": "^5.0.0",
+    "http-errors": "^2.0.0",
+    "prom-client": "^15.1.0",
+    "response-time": "^2.3.2"
+  },
+  "peerDependencies": {
+    "@gardener-dashboard/logger": "workspace:^"
+  },
+  "devDependencies": {
+    "@gardener-dashboard/logger": "workspace:^",
+    "@gardener-dashboard/test-utils": "workspace:^",
+    "@microsoft/eslint-formatter-sarif": "^3.1.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "@vitest/eslint-plugin": "^1.6.15",
+    "eslint": "^10.0.0",
+    "eslint-plugin-lodash": "^8.0.0",
+    "eslint-plugin-security": "^4.0.0",
+    "neostandard": "0.14.0-next.1",
+    "supertest": "^7.0.0",
+    "vite": "^7.0.0",
+    "vitest": "^5.0.0"
+  },
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": "24.22.1"
+  }
+}

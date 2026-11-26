@@ -1,0 +1,10 @@
+{
+  "recommendations": [
+    "arcanis.vscode-zipfs",
+    "dbaeumer.vscode-eslint",
+    "editorconfig.editorconfig",
+    "vitest.explorer",
+    "vue.volar",
+    "syler.sass-indented"
+  ]
+}

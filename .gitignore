@@ -1,0 +1,68 @@
+# editor directories and files
+.idea
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# yarn
+.yarn/*
+!.yarn/releases
+!.yarn/plugins
+!.yarn/sdks
+!.yarn/versions
+
+# local files with sensitive data
+.env.local
+.env.*.local
+
+# log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# binaries
+scripts/bin
+
+# GitGuardian
+.cache_ggshield
+
+# Ignore AI assistant workspace config unless explicitly reviewed
+# To whitelist specific files use: !.claude/CLAUDE.md
+.aider/
+.claude/
+.cline/
+.codeium/
+.continue/
+.copilot/
+.cursor/
+.windsurf/
+
+# other files to ignore
+.DS_Store
+node_modules/
+bin/
+!hack/local-dashboard/bin/
+hack/local-dashboard/bin/*
+!hack/local-dashboard/bin/kubectl-gardenerless
+!hack/local-dashboard/bin/kubectl_complete-gardenerless
+dist/
+ssl/
+tmp/
+coverage/
+my*
+kubeconfig*
+.vscode/launch.json
+
+# husky managed hooks
+.husky/user-config
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Managed local Dashboard checkout, runtime, state, and logs
+.local-dashboard/
+
+# Local Dashboard session secret (never commit)
+hack/local-dashboard/.local-dashboard-session-secret.local

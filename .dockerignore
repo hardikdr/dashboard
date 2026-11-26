@@ -1,0 +1,80 @@
+# Ignore everything
+**
+
+# include Yarn 4 configuration, releases and plugins
+!.yarn/releases
+!.yarn/plugins
+!.yarn/versions
+!.yarnrc.yml
+!.pnp.cjs
+!.pnp.loader.mjs
+!yarn.config.cjs
+
+# include root workspace
+!package.json
+!yarn.lock
+
+# include workspace packages/logger
+!packages/logger/package.json
+!packages/logger/lib
+!packages/logger/rollup.config.js
+
+# include workspace packages/request
+!packages/request/package.json
+!packages/request/lib
+!packages/request/rollup.config.js
+
+# include workspace packages/polling-watcher
+!packages/polling-watcher/package.json
+!packages/polling-watcher/lib
+!packages/polling-watcher/rollup.config.js
+
+# include workspace packages/kube-config
+!packages/kube-config/package.json
+!packages/kube-config/lib
+!packages/kube-config/rollup.config.js
+
+# include workspace packages/kube-client
+!packages/kube-client/package.json
+!packages/kube-client/lib
+!packages/kube-client/rollup.config.js
+
+# include workspace packages/monitor
+!packages/monitor/package.json
+!packages/monitor/lib
+!packages/monitor/rollup.config.js
+
+# include workspace backend
+!backend/package.json
+!backend/server.js
+!backend/lib
+
+# include workspace frontend
+!frontend/.browserslistrc
+!frontend/.gitignore
+!frontend/jsconfig.json
+!frontend/package.json
+!frontend/vite.config.js
+!frontend/vitest.setup.js
+!frontend/index.html
+!frontend/public
+!frontend/src
+!frontend/vite/g-mdi-meta.js
+
+# include workspace charts
+!charts/package.json
+!charts/_versions.tpl
+!charts/gardener-dashboard
+!charts/identity
+
+# include workspace packages/test-utils
+!packages/test-utils/package.json
+!packages/test-utils/lib
+!packages/test-utils/rollup.config.js
+
+# include metadata files
+!VERSION
+!Dockerfile
+
+# include hack/verify script
+!hack/verify

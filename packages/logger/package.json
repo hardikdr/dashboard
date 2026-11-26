@@ -1,0 +1,46 @@
+{
+  "name": "@gardener-dashboard/logger",
+  "version": "1.0.0",
+  "description": "Logger",
+  "license": "Apache-2.0",
+  "type": "module",
+  "exports": {
+    ".": "./lib/index.js",
+    "./package.json": "./package.json"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gardener/dashboard.git",
+    "directory": "packages/logger"
+  },
+  "bugs": {
+    "url": "https://github.com/gardener/dashboard/issues"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com/"
+  },
+  "scripts": {
+    "lint": "eslint . --max-warnings=0",
+    "lint-sarif": "yarn lint --format=@microsoft/eslint-formatter-sarif",
+    "test": "vitest run",
+    "test-coverage": "vitest run --coverage"
+  },
+  "dependencies": {
+    "chalk": "^6.0.0"
+  },
+  "devDependencies": {
+    "@microsoft/eslint-formatter-sarif": "^3.1.0",
+    "@vitest/coverage-v8": "^5.0.0",
+    "@vitest/eslint-plugin": "^1.6.15",
+    "eslint": "^10.0.0",
+    "eslint-plugin-lodash": "^8.0.0",
+    "eslint-plugin-security": "^4.0.0",
+    "neostandard": "0.14.0-next.1",
+    "vite": "^7.0.0",
+    "vitest": "^5.0.0"
+  },
+  "packageManager": "yarn@4.17.1",
+  "engines": {
+    "node": "24.22.1"
+  }
+}
