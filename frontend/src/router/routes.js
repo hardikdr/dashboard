@@ -25,6 +25,9 @@ import GShootItemEditor from '@/views/GShootItemEditor.vue'
 import GAccount from '@/views/GAccount.vue'
 import GSettings from '@/views/GSettings.vue'
 
+import { createShowcaseRoutes } from '@/ironcore/showcase/router'
+import { isShowcase } from '@/ironcore/showcase/mode'
+
 import {
   homeBreadcrumbs,
   newProjectBreadcrumbs,
@@ -63,6 +66,9 @@ const GShootItem = () => import('@/views/GShootItem.vue')
 const GShootItemTerminal = () => import('@/views/GShootItemTerminal.vue')
 
 export function createRoutes () {
+  if (isShowcase) {
+    return createShowcaseRoutes()
+  }
   const appStore = useAppStore()
   const authnStore = useAuthnStore()
   const authzStore = useAuthzStore()

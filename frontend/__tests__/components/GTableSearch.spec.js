@@ -1,5 +1,6 @@
 //
 // SPDX-FileCopyrightText: Contributors to the Gardener project
+// SPDX-FileCopyrightText: 2026 IronCore contributors
 //
 // SPDX-License-Identifier: Apache-2.0
 //
@@ -56,6 +57,19 @@ describe('components', () => {
         ['provider:aws'],
         [''],
       ])
+    })
+
+    it('allows accurate domain help while preserving the original default help', () => {
+      expect(mountSearch().text()).toContain('exact words or phrases')
+      const wrapper = mountSearch({
+        exactHelp: 'whole field values (case-insensitive)',
+        fieldHelp: 'Empty values match missing fields.',
+        fieldExamples: ['state:Running', 'pool:'],
+      })
+      expect(wrapper.text()).toContain('whole field values (case-insensitive)')
+      expect(wrapper.text()).toContain('Empty values match missing fields.')
+      expect(wrapper.text()).toContain('double a quote to match a literal quote')
+      expect(wrapper.text()).not.toContain('exact words or phrases')
     })
   })
 })

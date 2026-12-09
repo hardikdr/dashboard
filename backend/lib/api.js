@@ -20,6 +20,10 @@ import {
 } from './middleware.js'
 import kubeClientModule from '@gardener-dashboard/kube-client'
 import monitorModule from '@gardener-dashboard/monitor'
+import {
+  localEnabled,
+  localBoundary,
+} from './ironcore/runtime.js'
 
 const { createClient } = kubeClientModule
 const { monitorResponseTimes } = monitorModule
@@ -37,9 +41,13 @@ router.use(cookieParser())
 router.use(bodyParser.json({
   limit: config.maxRequestBodySize,
 }))
-router.use(authenticate({ createClient }))
-for (const [key, value] of Object.entries(routes)) {
-  router.use(key, value)
+if (localEnabled) {
+  router.use(localBoundary.protectTransport, localBoundary.authenticate, localBoundary.routes)
+} else {
+  router.use(authenticate({ createClient }))
+  for (const [key, value] of Object.entries(routes)) {
+    router.use(key, value)
+  }
 }
 router.use(notFound)
 router.use(sendError)

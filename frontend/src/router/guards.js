@@ -24,11 +24,20 @@ import { useLogger } from '@/composables/useLogger'
 import { useShootListFilters } from '@/composables/useShootListFilters'
 
 import {
+  createShowcaseBeforeGuards,
+  createShowcaseAfterHooks,
+} from '@/ironcore/showcase/router'
+import { isShowcase } from '@/ironcore/showcase/mode'
+
+import {
   getShootListContext,
   normalizeShootListRoute,
 } from './shootList'
 
 export function createGlobalBeforeGuards () {
+  if (isShowcase) {
+    return createShowcaseBeforeGuards()
+  }
   const logger = useLogger()
   const appStore = useAppStore()
   const authnStore = useAuthnStore()
@@ -117,6 +126,9 @@ export function createGlobalBeforeGuards () {
 }
 
 export function createGlobalResolveGuards () {
+  if (isShowcase) {
+    return []
+  }
   const logger = useLogger()
   const appStore = useAppStore()
   const authnStore = useAuthnStore()
@@ -215,6 +227,9 @@ export function createGlobalResolveGuards () {
 }
 
 export function createGlobalAfterHooks () {
+  if (isShowcase) {
+    return createShowcaseAfterHooks()
+  }
   const appStore = useAppStore()
   const authzStore = useAuthzStore()
   const shootStore = useShootStore()

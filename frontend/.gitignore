@@ -27,3 +27,4 @@ vite.config.js.timestamp-*
 
 # Do not ignore
 !/src/store/kubeconfig.js
+dist-local/

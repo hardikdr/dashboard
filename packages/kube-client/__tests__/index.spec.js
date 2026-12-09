@@ -60,6 +60,18 @@ function expectAllClientsToUseTransportOptions (request, expectedOptions) {
 }
 
 describe('kube-client package defaults', () => {
+  it('isolates explicit target configurations using the same Gardener transport', async () => {
+    const { kubeClient, request } = await importKubeClientWithEnv()
+    const { default: kubeConfig } = await vi.importActual('@gardener-dashboard/kube-config')
+    const first = new kubeConfig.ClientConfig(kubeConfig.Config.build({ server: 'https://local.example', 'certificate-authority-data': Buffer.from('local-ca').toString('base64') }, { token: 'local-test' }))
+    const second = new kubeConfig.ClientConfig(kubeConfig.Config.build({ server: 'https://dev.example', 'certificate-authority-data': Buffer.from('dev-ca').toString('base64') }, { token: 'viewer-test' }))
+    const local = kubeClient.createConfiguredClient(first, { requestTimeout: 15000 })
+    const dev = kubeClient.createConfiguredClient(second, { requestTimeout: 15000 })
+    expect(local.cluster.server.href).toBe('https://local.example/')
+    expect(dev.cluster.server.href).toBe('https://dev.example/')
+    expect(local['compute.ironcore.dev'].machines).not.toBe(dev['compute.ironcore.dev'].machines)
+    expect(request.extend.mock.calls.map(([config]) => ({ url: config.url, relativeUrl: config.relativeUrl, requestTimeout: config.requestTimeout }))).toContainEqual({ url: 'https://dev.example', relativeUrl: 'apis/compute.ironcore.dev/v1alpha1', requestTimeout: 15000 })
+  })
   afterEach(() => {
     restoreEnv()
     vi.resetModules()

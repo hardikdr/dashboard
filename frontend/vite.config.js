@@ -5,6 +5,7 @@
 //
 
 import zlib from 'node:zlib'
+import assert from 'node:assert/strict'
 import { createRequire } from 'node:module'
 import { homedir } from 'node:os'
 import { join } from 'node:path'
@@ -50,6 +51,8 @@ function htmlPlugin (env) {
 
 export default defineConfig(({ command, mode }) => {
   const MODE = mode
+  const showcase = mode === 'showcase'
+  const ironcoreLocal = mode === 'ironcore-local'
   let VITE_APP_VERSION = process.env.VITE_APP_VERSION
   if (!VITE_APP_VERSION) {
     try {
@@ -204,7 +207,8 @@ export default defineConfig(({ command, mode }) => {
     config.server = {
       port: 8443,
       strictPort: true,
-      https,
+      host: showcase || ironcoreLocal ? '127.0.0.1' : undefined,
+      https: showcase || ironcoreLocal ? false : https,
       proxy: {
         '/api': {
           target: proxyTarget,
@@ -215,6 +219,35 @@ export default defineConfig(({ command, mode }) => {
           target: proxyTarget,
         },
       },
+    }
+  }
+
+  if (showcase) {
+    if (config.server) {
+      config.server.port = 8444
+      delete config.server.proxy
+    }
+    config.preview = { host: '127.0.0.1', port: 8444, strictPort: true, https: false }
+  }
+  if (ironcoreLocal) {
+    assert.ok(!process.env.IRONCORE_BACKEND_PORT || ['3031', '3032'].includes(process.env.IRONCORE_BACKEND_PORT), 'Only the configured Local and Dev backend ports are supported')
+    const devTarget = process.env.IRONCORE_BACKEND_PORT === '3032'
+    const port = devTarget ? 8447 : 8446
+    const target = devTarget ? 'http://127.0.0.1:3032' : 'http://127.0.0.1:3031'
+    config.build.outDir = 'dist-local'
+    if (config.server) {
+      config.server.port = port
+      config.server.proxy = {
+        '/api': { target },
+        '/auth': { target },
+      }
+    }
+    config.preview = {
+      host: '127.0.0.1',
+      port,
+      strictPort: true,
+      https: false,
+      proxy: { '/api': { target }, '/auth': { target } },
     }
   }
 

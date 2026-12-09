@@ -479,3 +479,24 @@ describe('composables', () => {
     })
   })
 })
+
+it('treats form document updates as undoable edits against the original baseline', async () => {
+  const { useCodemirror } = await import('@/composables/useCodemirror')
+  const { ref } = await import('vue')
+  const changed = vi.fn()
+  const cm = useCodemirror(document.createElement('div'), { doc: 'name: original', schemaDefinition: ref(null), logger: { error: vi.fn() }, onDocChanged: changed })
+  try {
+    cm.updateDocValue('name: edited')
+    expect(cm.getDocValue()).toBe('name: edited')
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ modified: true, undoDepth: 1 }))
+    cm.undo()
+    expect(cm.getDocValue()).toBe('name: original')
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ modified: false }))
+    cm.redo()
+    expect(cm.getDocValue()).toBe('name: edited')
+    cm.setDocValue('name: reloaded')
+    expect(changed).toHaveBeenLastCalledWith(expect.objectContaining({ modified: false }))
+  } finally {
+    cm.destroy()
+  }
+})

@@ -28,7 +28,10 @@
     "preview": "vite preview",
     "lint": "eslint . --max-warnings=0",
     "lint-sarif": "yarn lint --format=@microsoft/eslint-formatter-sarif",
-    "test": "vitest run"
+    "test": "vitest run",
+    "showcase": "vite --mode showcase",
+    "build:showcase": "vite build --mode showcase",
+    "preview:showcase": "vite preview --mode showcase"
   },
   "dependencies": {
     "@codemirror/autocomplete": "^6.18.3",

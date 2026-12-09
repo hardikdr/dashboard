@@ -28,6 +28,8 @@ import { useProjectStore } from '@/store/project'
 
 import { useCustomColors } from '@/composables/useCustomColors'
 
+import { isShowcase } from '@/ironcore/showcase/mode'
+
 import get from 'lodash/get'
 
 const theme = useTheme()
@@ -35,7 +37,7 @@ const route = useRoute()
 const localStorageStore = useLocalStorageStore()
 const configStore = useConfigStore()
 const loginStore = useLoginStore()
-const projectStore = useProjectStore()
+const projectStore = isShowcase ? null : useProjectStore()
 const logger = inject('logger')
 
 async function setCustomColors () {
@@ -77,7 +79,7 @@ const documentTitle = computed(() => {
   }
 
   if (route.meta.namespaced !== false) {
-    const projectNameAndTitle = projectStore.projectNameAndTitle
+    const projectNameAndTitle = isShowcase ? route.params.namespace : projectStore.projectNameAndTitle
     const routeParamName = route.params.name
     if (routeParamName) {
       titleItems.push([projectNameAndTitle, routeParamName].join('/'))

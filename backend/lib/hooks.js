@@ -36,6 +36,11 @@ class LifecycleHooks {
   }
 
   beforeListen (server) {
+    if (config.ironcoreLocal?.enabled) {
+      // L1 uses explicit LIST/GET requests, without Gardener informers or sockets.
+      monitorHttpServer(server)
+      return Promise.resolve()
+    }
     // create informers
     const informers = this.constructor.createInformers(this.client)
     // initialize cache

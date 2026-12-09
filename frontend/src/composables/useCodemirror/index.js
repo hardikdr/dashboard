@@ -275,6 +275,10 @@ export function useCodemirror (element, options) {
   return {
     getDocValue,
     setDocValue,
+    // Form edits share the original dirty baseline and undo history.
+    updateDocValue (value) {
+      view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } })
+    },
     clearDocHistory,
     destroy,
     focus () {
