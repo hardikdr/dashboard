@@ -66,3 +66,7 @@ kubeconfig*
 
 # Local Dashboard session secret (never commit)
 hack/local-dashboard/.local-dashboard-session-secret.local
+
+# IronCore dev target configuration (contains cluster-specific identifiers)
+hack/ironcore-dev-target.json
+frontend/.vite/

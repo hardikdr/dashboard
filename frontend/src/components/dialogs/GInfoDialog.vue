@@ -79,6 +79,8 @@ import { useConfigStore } from '@/store/config'
 import { useAuthzStore } from '@/store/authz'
 import { useGardenerExtensionStore } from '@/store/gardenerExtension'
 
+import { isShowcase } from '@/ironcore/showcase/mode'
+
 import GDialog from './GDialog.vue'
 
 import sortBy from 'lodash/sortBy'
@@ -103,12 +105,12 @@ export default {
     }
   },
   computed: {
-    ...mapState(useGardenerExtensionStore, [
-      'gardenerExtensionList',
-    ]),
-    ...mapState(useAuthzStore, [
-      'canViewLandscape',
-    ]),
+    gardenerExtensionList () {
+      return isShowcase ? [] : useGardenerExtensionStore().gardenerExtensionList
+    },
+    canViewLandscape () {
+      return !isShowcase && useAuthzStore().canViewLandscape
+    },
     ...mapState(useConfigStore, [
       'branding',
     ]),

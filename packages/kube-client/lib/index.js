@@ -91,6 +91,11 @@ function createDashboardClient (options = {}) {
   return new Client(clientConfig, options)
 }
 
+// Explicit target configuration; retain the same resources and request transport.
+function createConfiguredClient (config, options = {}) {
+  return new Client(config, options)
+}
+
 function abortWatcher () {
   ac.abort()
 }
@@ -101,6 +106,7 @@ const dashboardClient = createDashboardClient()
 export default {
   createClient,
   createDashboardClient,
+  createConfiguredClient,
   abortWatcher,
   dashboardClient,
   Resources,

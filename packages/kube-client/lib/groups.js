@@ -43,6 +43,24 @@ class Networking extends V1(NamedGroup(HttpClient)) {
   }
 }
 
+class IronCoreCompute extends V1Alpha1(NamedGroup(HttpClient)) {
+  static get group () {
+    return 'compute.ironcore.dev'
+  }
+}
+
+class IronCoreNetworking extends V1Alpha1(NamedGroup(HttpClient)) {
+  static get group () {
+    return 'networking.ironcore.dev'
+  }
+}
+
+class IronCoreStorage extends V1Alpha1(NamedGroup(HttpClient)) {
+  static get group () {
+    return 'storage.ironcore.dev'
+  }
+}
+
 class GardenerCore extends V1Beta1(NamedGroup(HttpClient)) {
   static get group () {
     return 'core.gardener.cloud'
@@ -74,6 +92,9 @@ export {
   Coordination,
   Core,
   Networking,
+  IronCoreCompute,
+  IronCoreNetworking,
+  IronCoreStorage,
   GardenerCore,
   GardenerSeedManagement,
   GardenerDashboard,

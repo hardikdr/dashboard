@@ -172,6 +172,7 @@ module.exports = [
   {
     ignores: [
       'dist/**',
+      'dist-local/**',
       'build/**',
       'vite.config.js.timestamp-*',
     ],

@@ -7,7 +7,7 @@
 import kubeClientModule from '@gardener-dashboard/kube-client'
 const { Resources, createClient } = kubeClientModule
 
-async function hasAuthorization (user, { resourceAttributes, nonResourceAttributes }) {
+export async function hasAuthorization (user, { resourceAttributes, nonResourceAttributes }) {
   if (!user) {
     return false
   }

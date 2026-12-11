@@ -21,7 +21,8 @@ SPDX-License-Identifier: Apache-2.0
         />
       </div>
     </g-teaser>
-    <template v-if="projectList.length">
+    <i-namespace-selection v-if="isShowcase" />
+    <template v-else-if="projectList.length">
       <g-main-project-selection
         :selected-project="selectedProject"
         @project-select="onSelectProject"
@@ -51,9 +52,15 @@ SPDX-License-Identifier: Apache-2.0
       </v-list-item>
       <template v-if="namespace">
         <template
-          v-for="route in namespacedRoutes"
+          v-for="(route, index) in namespacedRoutes"
           :key="`${namespace}-${route.path}`"
         >
+          <v-list-subheader
+            v-if="isShowcase && route.meta.menu.category && route.meta.menu.category !== namespacedRoutes[index - 1]?.meta.menu.category"
+            class="text-caption text-uppercase text-main-navigation-title"
+          >
+            {{ route.meta.menu.category }}
+          </v-list-subheader>
           <v-list-item
             :to="namespacedMenuRoute(route)"
             class="bg-main-background"
@@ -65,7 +72,10 @@ SPDX-License-Identifier: Apache-2.0
                 :icon="route.meta.menu.icon"
               />
             </template>
-            <v-list-item-title class="text-uppercase text-main-navigation-title">
+            <v-list-item-title
+              class="text-uppercase text-main-navigation-title"
+              :class="{ 'text-wrap': isShowcase }"
+            >
               {{ route.meta.menu.title }}
             </v-list-item-title>
           </v-list-item>
@@ -97,7 +107,10 @@ SPDX-License-Identifier: Apache-2.0
       </template>
     </v-list>
 
-    <g-project-dialog v-model="projectDialog" />
+    <g-project-dialog
+      v-if="!isShowcase"
+      v-model="projectDialog"
+    />
   </v-navigation-drawer>
 </template>
 
@@ -123,6 +136,9 @@ import GTeaser from '@/components/GTeaser.vue'
 
 import { isSameRouteIgnoringShallowQuery } from '@/composables/useRouteSearchQuery'
 
+import INamespaceSelection from '@/ironcore/showcase/INamespaceSelection.vue'
+import { namespaceContexts } from '@/ironcore/showcase/config'
+import { isShowcase } from '@/ironcore/showcase/mode'
 import {
   routes as getRoutes,
   routeName as getRouteName,
@@ -143,7 +159,7 @@ const allProjectsItem = {
   },
 }
 
-const projectStore = useProjectStore()
+const projectStore = isShowcase ? null : useProjectStore()
 const appStore = useAppStore()
 const router = useRouter()
 const currentRoute = useRoute()
@@ -151,11 +167,14 @@ const { mdAndDown } = useDisplay()
 
 const projectDialog = ref(false)
 
-const namespace = toRef(projectStore, 'namespace')
-const projectList = toRef(projectStore, 'projectList')
+const namespace = computed(() => isShowcase ? currentRoute.params.namespace ?? namespaceContexts[0]?.name : projectStore.namespace)
+const projectList = computed(() => isShowcase ? [] : projectStore.projectList)
 const sidebar = toRef(appStore, 'sidebar')
 
 const selectedProject = computed(() => {
+  if (isShowcase) {
+    return undefined
+  }
   if (namespace.value === allProjectsItem.spec.namespace) {
     return allProjectsItem
   }
@@ -163,6 +182,9 @@ const selectedProject = computed(() => {
 })
 
 const visibleRoutes = computed(() => {
+  if (isShowcase) {
+    return router.getRoutes().filter(route => route.meta?.menu)
+  }
   if (!selectedProject.value) {
     return []
   }
@@ -172,15 +194,18 @@ const visibleRoutes = computed(() => {
 })
 
 const namespacedRoutes = computed(() => {
+  if (isShowcase) {
+    return [...visibleRoutes.value].sort((a, b) => (a.meta.menu.order ?? 0) - (b.meta.menu.order ?? 0))
+  }
   return visibleRoutes.value.filter(route => get(route, ['meta', 'namespaced']) !== false)
 })
 
 const nonNamespacedRoutes = computed(() => {
-  return visibleRoutes.value.filter(route => get(route, ['meta', 'namespaced']) === false)
+  return isShowcase ? [] : visibleRoutes.value.filter(route => get(route, ['meta', 'namespaced']) === false)
 })
 
 const hasNoProjects = computed(() => {
-  return !projectList.value.length
+  return !isShowcase && !projectList.value.length
 })
 
 const routes = computed(() => {
@@ -189,6 +214,9 @@ const routes = computed(() => {
 })
 
 function namespacedMenuRoute (route) {
+  if (isShowcase && route.meta.namespaced === false) {
+    return { name: getRouteName(route) }
+  }
   return {
     name: getRouteName(route),
     params: {

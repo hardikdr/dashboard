@@ -1,5 +1,6 @@
 <!--
 SPDX-FileCopyrightText: Contributors to the Gardener project
+SPDX-FileCopyrightText: 2026 IronCore contributors
 
 SPDX-License-Identifier: Apache-2.0
  -->
@@ -33,7 +34,7 @@ SPDX-License-Identifier: Apache-2.0
         />
       </template>
       Search terms are <span class="font-weight-bold">ANDed</span>.<br>
-      <span class="font-weight-bold">Use quotes</span> for exact words or phrases:
+      <span class="font-weight-bold">Use quotes</span> for {{ exactHelp }}:
       <v-chip
         v-for="(example, index) in examples"
         :key="`example-${index}`"
@@ -60,6 +61,21 @@ SPDX-License-Identifier: Apache-2.0
         -{{ example.startsWith('"') ? example : `"${example}"` }}
       </v-chip>
       <br>
+      <template v-if="fieldExamples.length">
+        {{ fieldHelp }}<br>
+        <v-chip
+          v-for="example in fieldExamples"
+          :key="example"
+          label
+          color="primary"
+          variant="flat"
+          size="small"
+          class="mr-1"
+        >
+          {{ example }}
+        </v-chip>
+        <br>Inside quotes, double a quote to match a literal quote.
+      </template>
     </v-tooltip>
   </div>
 </template>
@@ -77,6 +93,18 @@ defineProps({
   excludeExamples: {
     type: Array,
     default: () => ['exclude1', 'exclude2'],
+  },
+  exactHelp: {
+    type: String,
+    default: 'exact words or phrases',
+  },
+  fieldExamples: {
+    type: Array,
+    default: () => [],
+  },
+  fieldHelp: {
+    type: String,
+    default: '',
   },
   fluid: {
     type: Boolean,

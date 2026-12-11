@@ -16,6 +16,9 @@ import GardenerCore from './GardenerCore.js'
 import GardenerDashboard from './GardenerDashboard.js'
 import GardenerSeedManagement from './GardenerSeedManagement.js'
 import Networking from './Networking.js'
+import IronCoreCompute from './IronCoreCompute.js'
+import IronCoreNetworking from './IronCoreNetworking.js'
+import IronCoreStorage from './IronCoreStorage.js'
 import GardenerSecurity from './GardenerSecurity.js'
 
 const resourceGroups = _
@@ -36,6 +39,9 @@ function loadGroup ({ name }) {
     GardenerSecurity,
     GardenerSeedManagement,
     Networking,
+    IronCoreCompute,
+    IronCoreNetworking,
+    IronCoreStorage,
   }
   /* eslint-disable-next-line security/detect-object-injection -- function is only consumed internally with known input */
   const resources = resourcesModules[name]

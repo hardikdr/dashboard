@@ -1,0 +1,10 @@
+{
+  "server": "https://api.YOUR-SHOOT.YOUR-LANDSCAPE.example.com",
+  "context": "YOUR-GARDEN-CLUSTER--YOUR-SHOOT-external",
+  "zone": "YOUR-ZONE-ID",
+  "namespace": "YOUR-NAMESPACE",
+  "gardenClusterIdentity": "YOUR-LANDSCAPE-IDENTITY",
+  "shootName": "YOUR-SHOOT-NAME",
+  "shootNamespace": "YOUR-SHOOT-NAMESPACE",
+  "title": "Dev · YOUR-ZONE-ID"
+}

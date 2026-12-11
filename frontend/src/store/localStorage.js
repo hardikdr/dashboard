@@ -19,6 +19,7 @@ import { useProjectStore } from '@/store/project'
 
 import { useLogger } from '@/composables/useLogger'
 
+import { isShowcase } from '@/ironcore/showcase/mode'
 import { StorageSerializers } from '@/utils/storageSerializers'
 import { routeName as getRouteName } from '@/utils'
 
@@ -128,6 +129,11 @@ export const useLocalStorageStore = defineStore('localStorage', () => {
     serializer: StorageSerializers.json,
     writeDefaults: false,
   })
+
+  // Global preferences retain the original serializers; domain preferences stay inactive.
+  if (isShowcase) {
+    return { colorScheme, autoLogin, logLevel, hiddenMessages }
+  }
 
   const editorShortcuts = useLocalStorage('global/editor/shortcuts', {}, {
     serializer: StorageSerializers.json,

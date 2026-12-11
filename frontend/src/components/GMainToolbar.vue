@@ -12,15 +12,19 @@ SPDX-License-Identifier: Apache-2.0
     />
     <g-breadcrumb />
     <v-spacer />
+    <i-environment-selection v-if="isLocal" />
 
     <!-- connection status -->
-    <div class="mr-2">
+    <div
+      v-if="!isShowcase"
+      class="mr-2"
+    >
       <g-shoot-subscription-status />
     </div>
 
     <!-- Help -->
     <v-btn
-      v-if="helpMenuItems.length"
+      v-if="isShowcase || helpMenuItems.length"
       v-tooltip:left="{
         text: 'Info',
         disabled: help
@@ -107,6 +111,7 @@ SPDX-License-Identifier: Apache-2.0
       color="primary"
       icon
       class="mr-3 profile-btn"
+      :aria-label="isShowcase ? 'Theme preferences' : 'Profile'"
     >
       <v-tooltip
         :disabled="menu"
@@ -163,9 +168,12 @@ SPDX-License-Identifier: Apache-2.0
         >
           <div class="text-center pa-3">
             <div class="text-title-large">
-              {{ displayName }}
+              {{ isLocal ? 'Read-only environment session' : isShowcase ? 'Fixture showcase' : displayName }}
             </div>
-            <div class="text-body-small">
+            <div
+              v-if="!isShowcase"
+              class="text-body-small"
+            >
               {{ username }}
             </div>
             <div
@@ -187,6 +195,7 @@ SPDX-License-Identifier: Apache-2.0
                 <template #activator="{ props }">
                   <v-btn
                     value="light"
+                    aria-label="Light Mode"
                     v-bind="props"
                     variant="tonal"
                     min-width="36"
@@ -200,6 +209,7 @@ SPDX-License-Identifier: Apache-2.0
                 <template #activator="{ props }">
                   <v-btn
                     value="dark"
+                    aria-label="Dark Mode"
                     v-bind="props"
                     variant="tonal"
                     min-width="36"
@@ -213,6 +223,7 @@ SPDX-License-Identifier: Apache-2.0
                 <template #activator="{ props }">
                   <v-btn
                     value="auto"
+                    aria-label="Automatic theme"
                     v-bind="props"
                     variant="tonal"
                     min-width="36"
@@ -224,8 +235,11 @@ SPDX-License-Identifier: Apache-2.0
               </v-tooltip>
             </v-btn-toggle>
           </div>
-          <v-divider />
-          <div class="pa-3">
+          <v-divider v-if="!isShowcase" />
+          <div
+            v-if="!isShowcase"
+            class="pa-3"
+          >
             <v-btn
               block
               variant="text"
@@ -246,8 +260,11 @@ SPDX-License-Identifier: Apache-2.0
               Settings
             </v-btn>
           </div>
-          <v-divider />
-          <div class="pa-3">
+          <v-divider v-if="!isShowcase" />
+          <div
+            v-if="!isShowcase"
+            class="pa-3"
+          >
             <v-btn
               block
               variant="text"
@@ -314,6 +331,12 @@ import GInfoDialog from '@/components/dialogs/GInfoDialog.vue'
 
 import { useNamespace } from '@/composables/useNamespace'
 
+import IEnvironmentSelection from '@/ironcore/showcase/IEnvironmentSelection.vue'
+import {
+  isShowcase,
+  isLocal,
+} from '@/ironcore/showcase/mode'
+
 import GShootSubscriptionStatus from './GShootSubscriptionStatus.vue'
 
 import get from 'lodash/get'
@@ -322,8 +345,8 @@ const route = useRoute()
 const sanitizeUrl = inject('sanitizeUrl')
 
 const appStore = useAppStore()
-const authnStore = useAuthnStore()
-const authzStore = useAuthzStore()
+const authnStore = isShowcase ? null : useAuthnStore()
+const authzStore = isShowcase ? null : useAuthzStore()
 const configStore = useConfigStore()
 const localStorageStore = useLocalStorageStore()
 
@@ -339,10 +362,15 @@ const branding = toRef(configStore, 'branding')
 const autoLogin = toRef(localStorageStore, 'autoLogin')
 const colorMode = toRef(localStorageStore, 'colorScheme')
 
-const { isAdmin, username, displayName } = storeToRefs(authnStore)
-const { canViewLandscape: isLandscapeViewer } = storeToRefs(authzStore)
+const { isAdmin, username, displayName } = isShowcase
+  ? { isAdmin: ref(false), username: ref(''), displayName: ref('') }
+  : storeToRefs(authnStore)
+const isLandscapeViewer = isShowcase ? ref(false) : toRef(authzStore, 'canViewLandscape')
 
 const avatarTitle = computed(() => {
+  if (isShowcase) {
+    return 'Theme preferences'
+  }
   return `${displayName.value} (${username.value})`
 })
 

@@ -20,7 +20,7 @@
     "Sutter, Peter <peter.sutter@sap.com>"
   ],
   "scripts": {
-    "lint:hack": "eslint --config hack/eslint.config.cjs hack/eslint.config.cjs hack/local-dashboard.mjs hack/local-dashboard",
+    "lint:hack": "eslint --config hack/eslint.config.cjs hack/eslint.config.cjs hack/local-dashboard.mjs hack/local-dashboard hack/ironcore-local.mjs hack/ironcore-dev.mjs hack/ironcore-login-key.mjs",
     "lint:hack:sarif": "yarn lint:hack --format=@microsoft/eslint-formatter-sarif",
     "test:hack": "vitest run --config hack/local-dashboard/vitest.config.mjs",
     "test:hack:cov": "yarn test:hack --coverage",

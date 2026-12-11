@@ -7,6 +7,12 @@ SPDX-License-Identifier: Apache-2.0
 <template>
   <v-app ref="app">
     <v-main v-if="hasRouterError">
+      <div
+        v-if="isLocal"
+        class="d-flex justify-end pa-2"
+      >
+        <i-environment-selection />
+      </div>
       <g-error
         :code="routerErrorCode"
         :text="routerErrorText"
@@ -48,11 +54,17 @@ import GNotify from '@/components/GNotify.vue'
 
 import { useLogger } from '@/composables/useLogger'
 
+import IEnvironmentSelection from '@/ironcore/showcase/IEnvironmentSelection.vue'
+import {
+  isShowcase,
+  isLocal,
+} from '@/ironcore/showcase/mode'
+
 import get from 'lodash/get'
 
 const logger = useLogger()
 const appStore = useAppStore()
-const authnStore = useAuthnStore()
+const authnStore = isShowcase ? null : useAuthnStore()
 const router = useRouter()
 
 // refs
@@ -80,6 +92,9 @@ const routerErrorMessage = computed(() => {
 })
 
 const buttonText = computed(() => {
+  if (isShowcase) {
+    return 'Reload this page'
+  }
   switch (routerErrorCode.value) {
     case 401: {
       return 'Reset Session'
@@ -99,6 +114,10 @@ function setElementOverflowY (element, value) {
 }
 
 function onClick () {
+  if (isShowcase) {
+    window.location.reload()
+    return
+  }
   switch (routerErrorCode.value) {
     case 401: {
       authnStore.signout()

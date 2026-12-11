@@ -1,5 +1,6 @@
 <!--
 SPDX-FileCopyrightText: Contributors to the Gardener project
+SPDX-FileCopyrightText: 2026 IronCore contributors
 
 SPDX-License-Identifier: Apache-2.0
 -->
@@ -19,6 +20,7 @@ SPDX-License-Identifier: Apache-2.0
         v-tooltip:top="'Column Selection'"
         v-bind="menuProps"
         icon="mdi-view-column"
+        aria-label="Column Selection"
         :color="activatorColor"
         :variant="activatorVariant"
       />
@@ -32,6 +34,7 @@ SPDX-License-Identifier: Apache-2.0
           <v-btn
             v-tooltip:top="'Reset to Defaults'"
             icon="mdi-restore"
+            aria-label="Reset to Defaults"
             size="small"
             variant="text"
             flat
