@@ -76,10 +76,6 @@ import {
 
 import { useAppStore } from '@/store/app'
 import { useConfigStore } from '@/store/config'
-import { useAuthzStore } from '@/store/authz'
-import { useGardenerExtensionStore } from '@/store/gardenerExtension'
-
-import { isShowcase } from '@/ironcore/showcase/mode'
 
 import GDialog from './GDialog.vue'
 
@@ -106,10 +102,10 @@ export default {
   },
   computed: {
     gardenerExtensionList () {
-      return isShowcase ? [] : useGardenerExtensionStore().gardenerExtensionList
+      return []
     },
     canViewLandscape () {
-      return !isShowcase && useAuthzStore().canViewLandscape
+      return false
     },
     ...mapState(useConfigStore, [
       'branding',

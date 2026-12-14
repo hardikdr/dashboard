@@ -1,23 +1,20 @@
 {
-  "name": "gardener-dashboard",
-  "description": "Gardener Dashboard",
+  "name": "ironcore-dashboard",
+  "description": "IronCore Dashboard",
   "private": true,
   "workspaces": [
     "frontend",
     "backend",
-    "packages/*",
-    "charts"
+    "packages/*"
   ],
   "license": "Apache-2.0",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gardener/dashboard.git",
+    "url": "git+https://github.com/ironcore-dev/dashboard.git",
     "directory": "."
   },
   "contributors": [
-    "Gross, Lukas <lukas.gross@sap.com>",
-    "Koser, Holger <holger.koser@sap.com>",
-    "Sutter, Peter <peter.sutter@sap.com>"
+    "Dodiya, Hardik <hardik.dodiya@sap.com>"
   ],
   "scripts": {
     "lint:hack": "eslint --config hack/eslint.config.cjs hack/eslint.config.cjs hack/local-dashboard.mjs hack/local-dashboard hack/ironcore-local.mjs hack/ironcore-dev.mjs hack/ironcore-login-key.mjs",

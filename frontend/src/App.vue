@@ -24,11 +24,8 @@ import { useRoute } from 'vue-router'
 import { useConfigStore } from '@/store/config'
 import { useLoginStore } from '@/store/login'
 import { useLocalStorageStore } from '@/store/localStorage'
-import { useProjectStore } from '@/store/project'
 
 import { useCustomColors } from '@/composables/useCustomColors'
-
-import { isShowcase } from '@/ironcore/showcase/mode'
 
 import get from 'lodash/get'
 
@@ -37,7 +34,6 @@ const route = useRoute()
 const localStorageStore = useLocalStorageStore()
 const configStore = useConfigStore()
 const loginStore = useLoginStore()
-const projectStore = isShowcase ? null : useProjectStore()
 const logger = inject('logger')
 
 async function setCustomColors () {
@@ -79,7 +75,7 @@ const documentTitle = computed(() => {
   }
 
   if (route.meta.namespaced !== false) {
-    const projectNameAndTitle = isShowcase ? route.params.namespace : projectStore.projectNameAndTitle
+    const projectNameAndTitle = route.params.namespace
     const routeParamName = route.params.name
     if (routeParamName) {
       titleItems.push([projectNameAndTitle, routeParamName].join('/'))

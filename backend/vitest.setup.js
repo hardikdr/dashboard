@@ -9,7 +9,6 @@ import {
   expect,
   beforeAll,
 } from 'vitest'
-import { find } from 'lodash-es'
 import { createAgent } from './__tests__/helpers/createAgent.js'
 
 // Prevent app.js from freezing built-in prototypes.
@@ -51,10 +50,6 @@ vi.mock('@gardener-dashboard/monitor', async () => {
   return import('./__tests__/mocks/@gardener-dashboard/monitor.js')
 })
 
-vi.mock('@octokit/core', async () => {
-  return import('./__tests__/mocks/@octokit/core.js')
-})
-
 vi.mock('p-limit', async () => {
   return import('./__tests__/mocks/p-limit.js')
 })
@@ -75,36 +70,6 @@ vi.mock('./lib/config/gardener.js', async (importOriginal) => {
     },
     readConfig,
   }
-})
-
-// Mock lib/cache/index.js
-vi.mock('./lib/cache/index.js', async (importOriginal) => {
-  const { default: fixtures } = await import('./__tests__/fixtures/index.js')
-  const { default: originalCache } = await importOriginal()
-  const { default: createTicketCache } = await import('./lib/cache/tickets.js')
-  const { cache } = originalCache
-  const keys = [
-    'cloudprofiles',
-    'seeds',
-    'quotas',
-    'projects',
-    'controllerregistrations',
-    'resourcequotas',
-  ]
-  for (const key of keys) {
-    cache.set(key, {
-      items: fixtures[key].list(),
-      list () {
-        return this.items
-      },
-      find (predicate) {
-        return find(this.list(), predicate)
-      },
-    })
-  }
-  cache.ticketCache = createTicketCache()
-  cache.resetTicketCache = () => (cache.ticketCache = createTicketCache())
-  return { default: originalCache }
 })
 
 // Load fixtures and register custom matchers

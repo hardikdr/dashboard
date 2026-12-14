@@ -67,4 +67,6 @@ make verify        # full upstream verify (lint + test + build)
 
 [Apache License 2.0](./LICENSES/Apache-2.0.txt)
 
+Copyright 2026 Contributors to the IronCore project.
+
 Based on [Gardener Dashboard](https://github.com/gardener/dashboard) — Copyright 2020 The Gardener Authors.

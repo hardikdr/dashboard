@@ -21,42 +21,16 @@ SPDX-License-Identifier: Apache-2.0
         />
       </div>
     </g-teaser>
-    <i-namespace-selection v-if="isShowcase" />
-    <template v-else-if="projectList.length">
-      <g-main-project-selection
-        :selected-project="selectedProject"
-        @project-select="onSelectProject"
-        @open-project-dialog="projectDialog = true"
-      />
-    </template>
+    <i-namespace-selection />
 
     <v-list variant="flat">
-      <v-list-item
-        v-if="hasNoProjects"
-        exact
-        :to="{ name: 'Home' }"
-        class="bg-main-background"
-      >
-        <template #append>
-          <v-icon
-            size="x-small"
-            color="main-navigation-title"
-            icon="mdi-home-outline"
-          />
-        </template>
-        <template #title>
-          <div class="text-body-large text-main-navigation-title">
-            Home
-          </div>
-        </template>
-      </v-list-item>
       <template v-if="namespace">
         <template
           v-for="(route, index) in namespacedRoutes"
           :key="`${namespace}-${route.path}`"
         >
           <v-list-subheader
-            v-if="isShowcase && route.meta.menu.category && route.meta.menu.category !== namespacedRoutes[index - 1]?.meta.menu.category"
+            v-if="route.meta.menu.category && route.meta.menu.category !== namespacedRoutes[index - 1]?.meta.menu.category"
             class="text-caption text-uppercase text-main-navigation-title"
           >
             {{ route.meta.menu.category }}
@@ -73,50 +47,19 @@ SPDX-License-Identifier: Apache-2.0
               />
             </template>
             <v-list-item-title
-              class="text-uppercase text-main-navigation-title"
-              :class="{ 'text-wrap': isShowcase }"
+              class="text-uppercase text-main-navigation-title text-wrap"
             >
-              {{ route.meta.menu.title }}
-            </v-list-item-title>
-          </v-list-item>
-        </template>
-        <v-divider
-          v-if="nonNamespacedRoutes.length"
-          class="my-2"
-        />
-        <template
-          v-for="route in nonNamespacedRoutes"
-          :key="`${namespace}-${route.path}`"
-        >
-          <v-list-item
-            :to="nonNamespacedMenuRoute(route)"
-            class="bg-main-background"
-          >
-            <template #prepend>
-              <v-icon
-                size="x-small"
-                color="main-navigation-title"
-                :icon="route.meta.menu.icon"
-              />
-            </template>
-            <v-list-item-title class="text-uppercase text-main-navigation-title">
               {{ route.meta.menu.title }}
             </v-list-item-title>
           </v-list-item>
         </template>
       </template>
     </v-list>
-
-    <g-project-dialog
-      v-if="!isShowcase"
-      v-model="projectDialog"
-    />
   </v-navigation-drawer>
 </template>
 
 <script setup>
 import {
-  ref,
   computed,
   toRef,
   onMounted,
@@ -128,93 +71,31 @@ import {
 import { useDisplay } from 'vuetify'
 
 import { useAppStore } from '@/store/app'
-import { useProjectStore } from '@/store/project'
 
-import GMainProjectSelection from '@/components/GMainProjectSelection.vue'
-import GProjectDialog from '@/components/dialogs/GProjectDialog.vue'
 import GTeaser from '@/components/GTeaser.vue'
-
-import { isSameRouteIgnoringShallowQuery } from '@/composables/useRouteSearchQuery'
 
 import INamespaceSelection from '@/ironcore/showcase/INamespaceSelection.vue'
 import { namespaceContexts } from '@/ironcore/showcase/config'
-import { isShowcase } from '@/ironcore/showcase/mode'
-import {
-  routes as getRoutes,
-  routeName as getRouteName,
-} from '@/utils'
+import { routeName as getRouteName } from '@/utils'
 
-import get from 'lodash/get'
-import has from 'lodash/has'
-
-const allProjectsItem = {
-  metadata: {
-    name: 'All Projects',
-  },
-  spec: {
-    namespace: '_all',
-  },
-  status: {
-    phase: 'Ready',
-  },
-}
-
-const projectStore = isShowcase ? null : useProjectStore()
 const appStore = useAppStore()
 const router = useRouter()
 const currentRoute = useRoute()
 const { mdAndDown } = useDisplay()
 
-const projectDialog = ref(false)
-
-const namespace = computed(() => isShowcase ? currentRoute.params.namespace ?? namespaceContexts[0]?.name : projectStore.namespace)
-const projectList = computed(() => isShowcase ? [] : projectStore.projectList)
+const namespace = computed(() => currentRoute.params.namespace ?? namespaceContexts[0]?.name)
 const sidebar = toRef(appStore, 'sidebar')
 
-const selectedProject = computed(() => {
-  if (isShowcase) {
-    return undefined
-  }
-  if (namespace.value === allProjectsItem.spec.namespace) {
-    return allProjectsItem
-  }
-  return projectStore.project
-})
-
 const visibleRoutes = computed(() => {
-  if (isShowcase) {
-    return router.getRoutes().filter(route => route.meta?.menu)
-  }
-  if (!selectedProject.value) {
-    return []
-  }
-  return routes.value.filter(route => {
-    return !route.meta.menu.hidden
-  })
+  return router.getRoutes().filter(route => route.meta?.menu)
 })
 
 const namespacedRoutes = computed(() => {
-  if (isShowcase) {
-    return [...visibleRoutes.value].sort((a, b) => (a.meta.menu.order ?? 0) - (b.meta.menu.order ?? 0))
-  }
-  return visibleRoutes.value.filter(route => get(route, ['meta', 'namespaced']) !== false)
-})
-
-const nonNamespacedRoutes = computed(() => {
-  return isShowcase ? [] : visibleRoutes.value.filter(route => get(route, ['meta', 'namespaced']) === false)
-})
-
-const hasNoProjects = computed(() => {
-  return !isShowcase && !projectList.value.length
-})
-
-const routes = computed(() => {
-  const hasProjectScope = get(selectedProject.value, ['spec', 'namespace']) !== allProjectsItem.spec.namespace
-  return getRoutes(router, hasProjectScope)
+  return [...visibleRoutes.value].sort((a, b) => (a.meta.menu.order ?? 0) - (b.meta.menu.order ?? 0))
 })
 
 function namespacedMenuRoute (route) {
-  if (isShowcase && route.meta.namespaced === false) {
+  if (route.meta.namespaced === false) {
     return { name: getRouteName(route) }
   }
   return {
@@ -223,71 +104,6 @@ function namespacedMenuRoute (route) {
       namespace: namespace.value,
     },
   }
-}
-
-function nonNamespacedMenuRoute (route) {
-  return {
-    name: getRouteName(route),
-    query: {
-      namespace: namespace.value,
-    },
-  }
-}
-
-function getProjectMenuTargetRoute (namespace) {
-  const fallbackToShootList = route => {
-    if (namespace === '_all' && get(route, ['meta', 'projectScope']) !== false) {
-      return true
-    }
-    if (get(route, ['name']) === 'SeedList') {
-      return true
-    }
-    if (has(route, ['params', 'name'])) {
-      return true
-    }
-    if (get(route, ['name']) === 'NewShoot' || get(route, ['name']) === 'NewShootEditor') {
-      return true
-    }
-    if (get(route, ['name']) === 'GardenTerminal') {
-      return true
-    }
-    return false
-  }
-  if (fallbackToShootList(currentRoute)) {
-    return {
-      name: 'ShootList',
-      params: {
-        namespace,
-      },
-    }
-  }
-  const name = getRouteName(currentRoute)
-  const key = get(currentRoute, ['meta', 'namespaced']) === false
-    ? 'query'
-    : 'params'
-  return {
-    name,
-    [key]: {
-      namespace,
-    },
-  }
-}
-
-function isCurrentProjectRoute (target) {
-  return isSameRouteIgnoringShallowQuery(router, currentRoute, target)
-}
-
-function onSelectProject (project) {
-  const namespace = project?.spec?.namespace
-  if (!namespace) {
-    return
-  }
-  const target = getProjectMenuTargetRoute(namespace)
-
-  if (isCurrentProjectRoute(target)) {
-    return
-  }
-  router.push(target)
 }
 
 onMounted(() => {

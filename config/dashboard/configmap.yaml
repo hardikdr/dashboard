@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: Contributors to the Gardener project
+#
+# SPDX-License-Identifier: Apache-2.0
+
+# Minimal example configuration for the IronCore Dashboard backend.
+# The backend reads this file via the GARDENER_CONFIG environment variable.
+#
+# NOTE: this is a starting template, not a turnkey deployment. The IronCore
+# local administrator boundary requires operator-supplied credentials
+# (loginKeyFile, cluster access) that are intentionally NOT baked into this
+# manifest. Provide them out of band (e.g. a mounted Secret) and point the
+# ironcoreLocal.* paths below at the mounted locations.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: dashboard-config
+  namespace: system
+  labels:
+    app.kubernetes.io/name: dashboard
+    app.kubernetes.io/component: dashboard
+data:
+  config.yaml: |
+    ---
+    port: 8080
+    metricsHost: 127.0.0.1
+    metricsPort: 9050
+    logLevel: info
+    logFormat: text
+    logHttpRequestBody: false
+    apiServerUrl: https://kubernetes.default.svc
+    websocketAllowedOrigins:
+      - "*"
+    ironcoreLocal:
+      enabled: true
+      namespaces:
+        - default
+      # loginKeyFile: /etc/dashboard/secrets/login/loginKey   # operator supplied

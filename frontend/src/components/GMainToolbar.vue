@@ -14,17 +14,8 @@ SPDX-License-Identifier: Apache-2.0
     <v-spacer />
     <i-environment-selection v-if="isLocal" />
 
-    <!-- connection status -->
-    <div
-      v-if="!isShowcase"
-      class="mr-2"
-    >
-      <g-shoot-subscription-status />
-    </div>
-
     <!-- Help -->
     <v-btn
-      v-if="isShowcase || helpMenuItems.length"
       v-tooltip:left="{
         text: 'Info',
         disabled: help
@@ -111,7 +102,7 @@ SPDX-License-Identifier: Apache-2.0
       color="primary"
       icon
       class="mr-3 profile-btn"
-      :aria-label="isShowcase ? 'Theme preferences' : 'Profile'"
+      :aria-label="'Theme preferences'"
     >
       <v-tooltip
         :disabled="menu"
@@ -168,13 +159,7 @@ SPDX-License-Identifier: Apache-2.0
         >
           <div class="text-center pa-3">
             <div class="text-title-large">
-              {{ isLocal ? 'Read-only environment session' : isShowcase ? 'Fixture showcase' : displayName }}
-            </div>
-            <div
-              v-if="!isShowcase"
-              class="text-body-small"
-            >
-              {{ username }}
+              {{ isLocal ? 'Read-only environment session' : 'Fixture showcase' }}
             </div>
             <div
               v-if="avatarRole"
@@ -235,46 +220,6 @@ SPDX-License-Identifier: Apache-2.0
               </v-tooltip>
             </v-btn-toggle>
           </div>
-          <v-divider v-if="!isShowcase" />
-          <div
-            v-if="!isShowcase"
-            class="pa-3"
-          >
-            <v-btn
-              block
-              variant="text"
-              color="primary"
-              class="justify-start pl-4"
-              prepend-icon="mdi-account-circle"
-              :to="accountLink"
-            >
-              My Account
-            </v-btn>
-            <v-btn
-              block
-              variant="text"
-              class="justify-start pl-4 mt-3"
-              prepend-icon="mdi-cog"
-              :to="settingsLink"
-            >
-              Settings
-            </v-btn>
-          </div>
-          <v-divider v-if="!isShowcase" />
-          <div
-            v-if="!isShowcase"
-            class="pa-3"
-          >
-            <v-btn
-              block
-              variant="text"
-              class="logout-btn justify-start pl-4"
-              prepend-icon="mdi-exit-to-app"
-              @click.stop="handleLogout"
-            >
-              Logout
-            </v-btn>
-          </div>
         </v-sheet>
       </v-menu>
     </v-btn>
@@ -316,12 +261,9 @@ import {
   toRef,
   inject,
 } from 'vue'
-import { storeToRefs } from 'pinia'
 import { useRoute } from 'vue-router'
 
 import { useAppStore } from '@/store/app'
-import { useAuthnStore } from '@/store/authn'
-import { useAuthzStore } from '@/store/authz'
 import { useConfigStore } from '@/store/config'
 import { useLocalStorageStore } from '@/store/localStorage'
 
@@ -329,15 +271,8 @@ import GAvatar from '@/components/GAvatar.vue'
 import GBreadcrumb from '@/components/GBreadcrumb.vue'
 import GInfoDialog from '@/components/dialogs/GInfoDialog.vue'
 
-import { useNamespace } from '@/composables/useNamespace'
-
 import IEnvironmentSelection from '@/ironcore/showcase/IEnvironmentSelection.vue'
-import {
-  isShowcase,
-  isLocal,
-} from '@/ironcore/showcase/mode'
-
-import GShootSubscriptionStatus from './GShootSubscriptionStatus.vue'
+import { isLocal } from '@/ironcore/showcase/mode'
 
 import get from 'lodash/get'
 
@@ -345,12 +280,8 @@ const route = useRoute()
 const sanitizeUrl = inject('sanitizeUrl')
 
 const appStore = useAppStore()
-const authnStore = isShowcase ? null : useAuthnStore()
-const authzStore = isShowcase ? null : useAuthzStore()
 const configStore = useConfigStore()
 const localStorageStore = useLocalStorageStore()
-
-const namespace = useNamespace(route)
 
 const help = ref(false)
 const menu = ref(false)
@@ -359,38 +290,14 @@ const infoDialog = ref(false)
 const sidebar = toRef(appStore, 'sidebar')
 const helpMenuItems = toRef(configStore, 'helpMenuItems')
 const branding = toRef(configStore, 'branding')
-const autoLogin = toRef(localStorageStore, 'autoLogin')
 const colorMode = toRef(localStorageStore, 'colorScheme')
 
-const { isAdmin, username, displayName } = isShowcase
-  ? { isAdmin: ref(false), username: ref(''), displayName: ref('') }
-  : storeToRefs(authnStore)
-const isLandscapeViewer = isShowcase ? ref(false) : toRef(authzStore, 'canViewLandscape')
-
+const username = ref('')
 const avatarTitle = computed(() => {
-  if (isShowcase) {
-    return 'Theme preferences'
-  }
-  return `${displayName.value} (${username.value})`
+  return 'Theme preferences'
 })
 
 const avatarRole = computed(() => {
-  if (isAdmin.value) {
-    return {
-      title: 'Operator',
-      icon: 'mdi-account-supervisor',
-      color: 'primary',
-    }
-  }
-
-  if (isLandscapeViewer.value) {
-    return {
-      title: 'Landscape Viewer',
-      icon: 'mdi-eye-outline',
-      color: 'primary',
-    }
-  }
-
   return null
 })
 
@@ -410,30 +317,6 @@ const routeMetaTabKey = computed({
     tabKey.value = value
   },
 })
-
-const accountLink = computed(() => {
-  return targetRoute('Account')
-})
-
-const settingsLink = computed(() => {
-  return targetRoute('Settings')
-})
-
-function targetRoute (name) {
-  let query
-  if (namespace.value) {
-    query = { namespace: namespace.value }
-  }
-  return { name, query }
-}
-
-function handleLogout () {
-  let err
-  if (autoLogin.value) {
-    err = new Error('NoAutoLogin')
-  }
-  authnStore.signout(err, '')
-}
 
 function helpTarget (item) {
   return item.target ?? '_blank'

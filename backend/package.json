@@ -1,22 +1,20 @@
 {
   "name": "@gardener-dashboard/backend",
   "version": "1.86.3",
-  "description": "Gardener Dashboard Server",
+  "description": "IronCore Dashboard Server",
   "license": "Apache-2.0",
-  "author": "Koser, Holger <holger.koser@sap.com>",
+  "author": "Dodiya, Hardik <hardik.dodiya@sap.com>",
   "type": "module",
   "contributors": [
-    "Herz, Andreas <andreas.herz@sap.com>",
-    "Sutter, Peter <peter.sutter@sap.com>",
-    "Gross, Lukas <lukas.gross@sap.com>"
+    "Contributors to the Gardener project"
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/gardener/dashboard.git",
+    "url": "git+https://github.com/ironcore-dev/dashboard.git",
     "directory": "backend"
   },
   "bugs": {
-    "url": "https://github.com/gardener/dashboard/issues"
+    "url": "https://github.com/ironcore-dev/dashboard/issues"
   },
   "publishConfig": {
     "registry": "https://npm.pkg.github.com/"

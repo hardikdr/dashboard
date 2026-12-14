@@ -61,20 +61,10 @@
 !frontend/src
 !frontend/vite/g-mdi-meta.js
 
-# include workspace charts
-!charts/package.json
-!charts/_versions.tpl
-!charts/gardener-dashboard
-!charts/identity
-
 # include workspace packages/test-utils
 !packages/test-utils/package.json
 !packages/test-utils/lib
 !packages/test-utils/rollup.config.js
 
 # include metadata files
-!VERSION
 !Dockerfile
-
-# include hack/verify script
-!hack/verify
