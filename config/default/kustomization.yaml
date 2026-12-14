@@ -1,0 +1,16 @@
+# SPDX-FileCopyrightText: Contributors to the Gardener project
+#
+# SPDX-License-Identifier: Apache-2.0
+
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# Deploy everything into this namespace. The resources carry "namespace: system"
+# as a placeholder; this override rewrites them to the namespace below.
+namespace: dashboard-system
+
+resources:
+  - namespace.yaml
+  - ../rbac
+  - ../dashboard
+  - ../manager

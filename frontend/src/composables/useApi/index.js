@@ -6,14 +6,12 @@
 
 import { markRaw } from 'vue'
 
-import { isShowcase } from '@/ironcore/showcase/mode'
 import { showcaseApi } from '@/ironcore/showcase/config'
 
-import api from './api'
 import { registry } from './fetch'
 
 export const useApi = () => {
-  return markRaw(isShowcase ? showcaseApi : api)
+  return markRaw(showcaseApi)
 }
 
 export const useInterceptors = () => {

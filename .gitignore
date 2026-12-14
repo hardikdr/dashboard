@@ -53,10 +53,6 @@ tmp/
 coverage/
 my*
 kubeconfig*
-.vscode/launch.json
-
-# husky managed hooks
-.husky/user-config
 
 # Claude Code local settings
 .claude/settings.local.json
@@ -70,3 +66,4 @@ hack/local-dashboard/.local-dashboard-session-secret.local
 # IronCore dev target configuration (contains cluster-specific identifiers)
 hack/ironcore-dev-target.json
 frontend/.vite/
+dev/

@@ -10,22 +10,15 @@ import cookieParser from 'cookie-parser'
 import zlib from 'zlib'
 import compression from 'compression'
 import config from './config/index.js'
-import routes from './routes/index.js'
 import createHooks from './hooks.js'
-import { authenticate } from './security/index.js'
 import {
   notFound,
   sendError,
   requestLogger,
 } from './middleware.js'
-import kubeClientModule from '@gardener-dashboard/kube-client'
 import monitorModule from '@gardener-dashboard/monitor'
-import {
-  localEnabled,
-  localBoundary,
-} from './ironcore/runtime.js'
+import { localBoundary } from './ironcore/runtime.js'
 
-const { createClient } = kubeClientModule
 const { monitorResponseTimes } = monitorModule
 
 const hooks = createHooks()
@@ -41,13 +34,8 @@ router.use(cookieParser())
 router.use(bodyParser.json({
   limit: config.maxRequestBodySize,
 }))
-if (localEnabled) {
+if (localBoundary) {
   router.use(localBoundary.protectTransport, localBoundary.authenticate, localBoundary.routes)
-} else {
-  router.use(authenticate({ createClient }))
-  for (const [key, value] of Object.entries(routes)) {
-    router.use(key, value)
-  }
 }
 router.use(notFound)
 router.use(sendError)

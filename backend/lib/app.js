@@ -26,13 +26,8 @@ import {
   router as apiRouter,
   hooks as apiHooks,
 } from './api.js'
-import { router as authRouter } from './auth.js'
-import { router as githubWebhookRouter } from './github/webhook/index.js'
 import { healthCheck } from './healthz/index.js'
-import {
-  localEnabled,
-  localBoundary,
-} from './ironcore/runtime.js'
+import { localBoundary } from './ironcore/runtime.js'
 
 const { port, host, metricsPort, metricsHost } = config
 const periodSeconds = config.readinessProbe?.periodSeconds || 10
@@ -75,7 +70,7 @@ if (gitHubRepoUrl) {
 const app = express()
 
 // configure express settings
-app.set('trust proxy', localEnabled ? false : 1)
+app.set('trust proxy', false)
 app.set('etag', 'weak')
 app.set('x-powered-by', false)
 
@@ -92,12 +87,11 @@ app.set('hooks', apiHooks)
 
 // use a mounted app so technical routes can opt out of dynamic ETags while the main app keeps them for the SPA fallback
 const apiApp = express()
-apiApp.set('trust proxy', localEnabled ? false : 1)
+apiApp.set('trust proxy', false)
 apiApp.set('etag', false)
 apiApp.set('x-powered-by', false)
-apiApp.use('/auth', localEnabled ? localBoundary.authRouter : authRouter)
-if (!localEnabled) {
-  apiApp.use('/webhook', githubWebhookRouter)
+if (localBoundary) {
+  apiApp.use('/auth', localBoundary.authRouter)
 }
 apiApp.use('/api', apiRouter)
 apiApp.use(renderError)

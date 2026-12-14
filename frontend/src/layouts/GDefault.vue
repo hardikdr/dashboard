@@ -39,11 +39,9 @@ import {
 } from 'vue'
 import {
   onBeforeRouteUpdate,
-  useRouter,
 } from 'vue-router'
 
 import { useAppStore } from '@/store/app'
-import { useAuthnStore } from '@/store/authn'
 
 import GError from '@/components/GError.vue'
 import GLoading from '@/components/GLoading.vue'
@@ -55,17 +53,12 @@ import GNotify from '@/components/GNotify.vue'
 import { useLogger } from '@/composables/useLogger'
 
 import IEnvironmentSelection from '@/ironcore/showcase/IEnvironmentSelection.vue'
-import {
-  isShowcase,
-  isLocal,
-} from '@/ironcore/showcase/mode'
+import { isLocal } from '@/ironcore/showcase/mode'
 
 import get from 'lodash/get'
 
 const logger = useLogger()
 const appStore = useAppStore()
-const authnStore = isShowcase ? null : useAuthnStore()
-const router = useRouter()
 
 // refs
 const app = ref(null)
@@ -92,17 +85,6 @@ const routerErrorMessage = computed(() => {
 })
 
 const buttonText = computed(() => {
-  if (isShowcase) {
-    return 'Reload this page'
-  }
-  switch (routerErrorCode.value) {
-    case 401: {
-      return 'Reset Session'
-    }
-    case 403: {
-      return 'Get me out of here'
-    }
-  }
   return 'Reload this page'
 })
 
@@ -114,24 +96,7 @@ function setElementOverflowY (element, value) {
 }
 
 function onClick () {
-  if (isShowcase) {
-    window.location.reload()
-    return
-  }
-  switch (routerErrorCode.value) {
-    case 401: {
-      authnStore.signout()
-      break
-    }
-    case 403: {
-      appStore.routerError = null
-      router.push({ name: 'Home' })
-      break
-    }
-    default: {
-      window.location.reload()
-    }
-  }
+  window.location.reload()
 }
 
 // hooks

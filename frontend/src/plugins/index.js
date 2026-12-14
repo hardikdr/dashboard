@@ -9,10 +9,7 @@ import '@/sass/main.scss'
 import { useConfigStore } from '@/store/config'
 import { useLoginStore } from '@/store/login'
 
-import {
-  isShowcase,
-  isLocal,
-} from '@/ironcore/showcase/mode'
+import { isLocal } from '@/ironcore/showcase/mode'
 import { showcaseConfiguration } from '@/ironcore/showcase/config'
 
 import { messagesColor } from '../directives'
@@ -35,11 +32,9 @@ export {
 
 export function registerPlugins (app) {
   app.use(store)
-  if (isShowcase) {
-    useConfigStore().setConfiguration(showcaseConfiguration)
-    if (isLocal) {
-      Object.assign(useLoginStore().branding, showcaseConfiguration.branding)
-    }
+  useConfigStore().setConfiguration(showcaseConfiguration)
+  if (isLocal) {
+    Object.assign(useLoginStore().branding, showcaseConfiguration.branding)
   }
   app
     .use(router)
